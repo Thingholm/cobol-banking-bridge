@@ -1,0 +1,78 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRANSACTION-ENGINE.
+       AUTHOR. Rasmus Thingholm.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+         01 WS-ACCOUNT-ID             PIC X(12)            VALUE SPACES.
+         01 WS-CURRENT-BALANCE        PIC S9(11)V99 COMP-3 VALUE ZERO.
+         01 WS-TRANSACTION-AMOUNT     PIC S9(11)V99 COMP-3 VALUE ZERO.
+         01 WS-NEW-BALANCE            PIC S9(11)V99 COMP-3 VALUE ZERO.
+         01 WS-TRANSACTION-TYPE       PIC X(10)            VALUE SPACES.
+           88 CREDIT                  VALUE "CREDIT".
+           88 DEBIT                   VALUE "DEBIT".
+
+         01 WS-STATUS                 PIC X(20)   VALUE SPACES.
+           88 STATUS-OK               VALUE 'OK'.
+           88 STATUS-INSF-FUNDS       VALUE 'INSUFFICIENT-FUNDS'.
+           88 STATUS-INVALID-TYPE     VALUE 'INVALID-TYPE'.
+           88 STATUS-INVALID-AMOUNT   VALUE 'INVALID-AMOUNT'.
+         01 WS-DISPLAY-NEW-BALANCE    PIC -9(11).99      VALUE ZERO.
+
+       PROCEDURE DIVISION.
+       MAIN.
+           ACCEPT WS-ACCOUNT-ID.
+           ACCEPT WS-CURRENT-BALANCE.
+           ACCEPT WS-TRANSACTION-AMOUNT.
+           ACCEPT WS-TRANSACTION-TYPE.
+
+           PERFORM VALIDATE-INPUT.
+   
+           IF WS-STATUS = SPACES
+               PERFORM PROCESS-TRANSACTION
+           END-IF.
+           
+           PERFORM DISPLAY-NEW-BALANCE.
+           STOP RUN.
+
+       VALIDATE-INPUT.
+           IF NOT CREDIT AND NOT DEBIT
+              SET STATUS-INVALID-TYPE TO TRUE
+              MOVE 16 TO RETURN-CODE
+           END-IF.
+
+           IF WS-TRANSACTION-AMOUNT < ZERO
+              SET STATUS-INVALID-AMOUNT TO TRUE
+              MOVE 16 TO RETURN-CODE
+           END-IF.
+
+       PROCESS-TRANSACTION.
+           EVALUATE TRUE
+              WHEN CREDIT
+                 PERFORM DO-CREDIT
+              WHEN DEBIT
+                 PERFORM DO-DEBIT
+           END-EVALUATE.
+
+       DO-CREDIT.
+           COMPUTE WS-NEW-BALANCE = 
+              WS-CURRENT-BALANCE + WS-TRANSACTION-AMOUNT.
+           SET STATUS-OK TO TRUE.
+
+       DO-DEBIT.
+           IF WS-TRANSACTION-AMOUNT > WS-CURRENT-BALANCE
+              SET STATUS-INSF-FUNDS TO TRUE
+              MOVE 16 TO RETURN-CODE
+           ELSE
+              COMPUTE WS-NEW-BALANCE = 
+                 WS-CURRENT-BALANCE - WS-TRANSACTION-AMOUNT
+              SET STATUS-OK TO TRUE
+           END-IF.
+
+       DISPLAY-NEW-BALANCE.
+
+           DISPLAY "STATUS:" WS-STATUS.
+           IF STATUS-OK
+              MOVE WS-NEW-BALANCE TO WS-DISPLAY-NEW-BALANCE
+              DISPLAY "NEW-BALANCE:" WS-DISPLAY-NEW-BALANCE
+           END-IF.
