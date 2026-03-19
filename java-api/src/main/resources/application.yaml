@@ -1,3 +1,14 @@
 spring:
   application:
     name: cobol-banking-bridge
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cobol-bridge}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true #TODO REMOVE FOR PROD
+    open-in-view: false
+  flyway:
+    enabled: true
