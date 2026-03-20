@@ -1,8 +1,10 @@
 package com.rasmusthingholm.cobol_banking_bridge.cobol;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -10,12 +12,16 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class CobolProcessRunner {
 
-    public List<String> run(String binary, List<String> stdinLines) throws IOException, InterruptedException {
-        ProcessBuilder pb = new ProcessBuilder(binary);
-        pb.redirectErrorStream(true);
+    private final Path binPath;
 
-        Process process;
-        process = pb.start();
+    public CobolProcessRunner(@Value("${cobol.bin-path}") String binPath) {
+        this.binPath = Path.of(binPath);
+    }
+
+    public List<String> run(CobolBinary binary, List<String> stdinLines) throws IOException, InterruptedException {
+        Process process = new ProcessBuilder(binPath.resolve(binary.getBinaryName()).toString())
+                .redirectErrorStream(true)
+                .start();
 
         try (var writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()))){
             for (String line : stdinLines) {
@@ -39,7 +45,7 @@ public class CobolProcessRunner {
         }
 
         var exitCode = process.exitValue();
-        if (exitCode != 0) {
+        if (exitCode != 0 && exitCode != 16) {
             throw new RuntimeException("COBOL process failed: " + exitCode);
         }
 

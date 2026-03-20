@@ -12,3 +12,6 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+
+cobol:
+  bin-path: ${COBOL_BIN_PATH:/opt/cobol}
