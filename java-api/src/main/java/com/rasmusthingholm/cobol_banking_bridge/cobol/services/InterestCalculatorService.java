@@ -23,8 +23,8 @@ public class InterestCalculatorService {
 
     public InterestCalculatorResponse calculateInterest(InterestCalculatorRequest request) throws IOException, InterruptedException {
         var stdin = List.of(
-            "%013.2f".formatted(request.principal()),
-            "%06.4f".formatted(request.rate()),
+            "%013.2f".formatted(request.principal() != null ? request.principal() : BigDecimal.ZERO),
+            "%06.4f".formatted(request.rate() != null ? request.rate() : BigDecimal.ZERO),
             String.valueOf(request.periods()),
             String.valueOf(request.frequency())
         );
