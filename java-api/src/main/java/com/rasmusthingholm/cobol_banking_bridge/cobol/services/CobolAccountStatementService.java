@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -57,7 +57,7 @@ public class CobolAccountStatementService {
         try (var writer = new BufferedWriter(new FileWriter(tempFile.toFile()))) {
             for (var transaction : transactions) {
                 writer.write("%-10s %-10s %013.0f %-20s".formatted(
-                        transaction.getOccurredAt().toLocalDate(),
+                        transaction.getOccurredAt().atZone(ZoneId.of("Europe/Copenhagen")).toLocalDate(),
                         transaction.getType(),
                         transaction.getAmount().multiply(new BigDecimal("100")),
                         transaction.getDescription() != null ? transaction.getDescription() : ""
