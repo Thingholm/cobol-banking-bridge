@@ -30,18 +30,29 @@ public class AccountService {
 
     public AccountStatementResponse generateAccountStatement(UUID accountId, Instant from, Instant to) throws IOException {
         var account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Couldn't find account with ID: " + accountId));
+            .orElseThrow(() -> new RuntimeException("Couldn't find account with ID: " + accountId));
 
         var transactions = transactionRepository.findTransactionsForAccountInPeriod(accountId, from, to);
 
         return cobolAccountStatementService.generate(new AccountStatementRequest(transactions, account.getBalance()));
     }
 
-    public BigDecimal getAccountBalance(UUID accountId)  {
+    public BigDecimal getAccountBalance(UUID accountId) {
         var account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Couldn't find account with ID: " + accountId));
+            .orElseThrow(() -> new RuntimeException("Couldn't find account with ID: " + accountId));
 
         return account.getBalance();
     }
 
+    public void addAccount(String ownerName) {
+        if (ownerName.length() > 100) {
+            throw new RuntimeException("Name cannot be longer than 100 characters");
+        }
+
+        accountRepository.save(new Account(ownerName));
+    }
+
+    public void deleteAccount(UUID accountId) {
+        accountRepository.deleteById(accountId);
+    }
 }
