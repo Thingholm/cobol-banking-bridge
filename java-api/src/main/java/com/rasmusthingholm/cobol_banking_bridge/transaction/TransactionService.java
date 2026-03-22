@@ -25,6 +25,10 @@ public class TransactionService {
 
     @Transactional
     public void processTransaction(TransactionRequest request) throws IOException, InterruptedException {
+        if (request.fromAccountId().equals(request.toAccountId())) {
+            throw new RuntimeException("From account cannot be the same as receiving account.");
+        }
+
         var fromAccount = accountRepository.findById(request.fromAccountId())
             .orElseThrow(() -> new RuntimeException("Could not find account with ID: " + request.fromAccountId()));
 
