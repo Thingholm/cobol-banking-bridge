@@ -3,7 +3,7 @@ package com.rasmusthingholm.cobol_banking_bridge.transaction;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -27,7 +27,7 @@ public class Transaction {
     private String status;
 
     @Column(updatable = false)
-    private LocalDateTime occurredAt;
+    private Instant occurredAt;
 
     protected Transaction() {}
 
@@ -41,7 +41,7 @@ public class Transaction {
 
     @PrePersist
     private void prePersist() {
-        occurredAt = LocalDateTime.now();
+        occurredAt = Instant.now();
     }
 
     public UUID getId() { return id; }
@@ -50,5 +50,5 @@ public class Transaction {
     public BigDecimal getAmount() { return amount; }
     public String getDescription() { return description; }
     public String getStatus() { return status; }
-    public LocalDateTime getOccurredAt() { return occurredAt; }
+    public Instant getOccurredAt() { return occurredAt; }
 }
