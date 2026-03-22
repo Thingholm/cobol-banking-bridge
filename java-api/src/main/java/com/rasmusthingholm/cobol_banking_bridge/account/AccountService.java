@@ -7,6 +7,7 @@ import com.rasmusthingholm.cobol_banking_bridge.transaction.TransactionRepositor
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -34,6 +35,13 @@ public class AccountService {
         var transactions = transactionRepository.findTransactionsForAccountInPeriod(accountId, from, to);
 
         return cobolAccountStatementService.generate(new AccountStatementRequest(transactions, account.getBalance()));
+    }
+
+    public BigDecimal getAccountBalance(UUID accountId)  {
+        var account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Couldn't find account with ID: " + accountId));
+
+        return account.getBalance();
     }
 
 }
