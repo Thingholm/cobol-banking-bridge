@@ -18,6 +18,9 @@ public class Transaction {
     private UUID accountId;
 
     @Column(updatable = false)
+    private UUID relatedAccountId;
+
+    @Column(updatable = false)
     private String type;
 
     @Column(updatable = false, precision = 13, scale = 2)
@@ -31,7 +34,8 @@ public class Transaction {
 
     protected Transaction() {}
 
-    public Transaction(UUID accountId, String type, BigDecimal amount, String description, String status) {
+    public Transaction(UUID accountId, UUID relatedAccountId, String type, BigDecimal amount, String description, String status) {
+        this.relatedAccountId = relatedAccountId;
         this.accountId = accountId;
         this.type = type;
         this.amount = amount;
@@ -46,6 +50,7 @@ public class Transaction {
 
     public UUID getId() { return id; }
     public UUID getAccountId() { return accountId; }
+    public UUID getRelatedAccountId() { return relatedAccountId; }
     public String getType() { return type; }
     public BigDecimal getAmount() { return amount; }
     public String getDescription() { return description; }

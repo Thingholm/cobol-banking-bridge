@@ -5,9 +5,9 @@ import com.rasmusthingholm.cobol_banking_bridge.transaction.TransactionType;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record TransactionRequest (
-    UUID accountId,
-    BigDecimal currentBalance,
+public record TransactionRequest(
+    UUID fromAccountId,
+    UUID toAccountId,
     BigDecimal transactionAmount,
-    TransactionType transactionType
+    String description
 ) {}

@@ -21,7 +21,7 @@ public class TransactionEngineService {
         this.cobolOutputParser = cobolOutputParser;
     }
 
-    public TransactionResponse process(TransactionRequest request) throws IOException, InterruptedException {
+    public CobolTransactionResponse process(CobolTransactionRequest request) throws IOException, InterruptedException {
         var stdin = List.of(
             String.valueOf(request.accountId()),
             "%013.2f".formatted(request.currentBalance() != null ? request.currentBalance() : BigDecimal.ZERO),
@@ -32,7 +32,7 @@ public class TransactionEngineService {
         var output = cobolProcessRunner.run(CobolBinary.TRANSACTION_ENGINE, stdin);
         var parsedData = cobolOutputParser.parse(output);
 
-        return new TransactionResponse(
+        return new CobolTransactionResponse(
             parsedData.get("STATUS"),
             new BigDecimal(parsedData.getOrDefault("NEW-BALANCE", "0"))
         );
